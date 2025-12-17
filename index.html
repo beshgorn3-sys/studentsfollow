@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة الاختبارات الاحترافية</title>
+  
+  <!-- 1. رابط ملف الأنماط (CSS) المحلي -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- 2. رابط مكتبة الأيقونات (من الإنترنت) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- شاشة البداية -->
+    <div id="role-selection">
+      <h1>أهلاً بك في منصة الاختبارات</h1>
+      <h2>اختر دورك للبدء</h2>
+      <button onclick="showView('teacher-login' )">أنا معلم</button>
+      <button onclick="showView('student-login')" class="secondary" style="margin-top: 10px;">أنا طالب</button>
+    </div>
+
+    <!-- لوحة تحكم المعلم -->
+    <div id="teacher-login" class="hidden">
+      <h2>تسجيل دخول المعلم</h2>
+      <label for="teacher-name">اسم المعلم:</label><input type="text" id="teacher-name">
+      <label for="teacher-code">كود الدخول:</label><input type="password" id="teacher-code">
+      <button onclick="login()">دخول</button>
+      <button onclick="showView('role-selection')" class="secondary" style="margin-top: 10px;">رجوع</button>
+      <div id="login-message" class="message hidden"></div>
+    </div>
+    <div id="teacher-dashboard" class="hidden">
+      <div class="header-bar">
+        <h2 id="welcome-message"></h2>
+        <button onclick="logout()" class="secondary small-btn">تسجيل الخروج</button>
+      </div>
+      <div class="tab-buttons">
+        <button id="tab-btn-create-test" class="tab-button active" onclick="showTab('create-test')">إنشاء اختبار</button>
+        <button id="tab-btn-reassign-test" class="tab-button" onclick="showTab('reassign-test')">إعادة تعيين</button>
+        <button id="tab-btn-custom-question" class="tab-button" onclick="showTab('custom-question')">بنك الأسئلة</button>
+        <button id="tab-btn-view-results" class="tab-button" onclick="showTab('view-results')">عرض النتائج</button>
+      </div>
+
+      <div id="create-test" class="tab-content">
+        <h3>إنشاء اختبار جديد</h3>
+        <div class="grid-3">
+          <div><label for="lesson-number">رقم الدرس:</label><input type="number" id="lesson-number" min="1"></div>
+          <div><label for="class-name">الصف الدراسي:</label><input type="text" id="class-name"></div>
+          <div><label for="question-count">عدد الأسئلة:</label><input type="number" id="question-count" value="10" min="1"></div>
+          <div><label for="difficulty">مستوى صعوبة القواعد:</label>
+            <select id="difficulty"><option>الكل</option><option>سهل</option><option>متوسط</option><option>صعب</option></select>
+          </div>
+          <div>
+            <label for="accent">لهجة النطق (للأسئلة الصوتية):</label>
+            <select id="accent">
+              <option value="us">أمريكية (US)</option>
+              <option value="uk">بريطانية (UK)</option>
+            </select>
+          </div>
+        </div>
+        <div id="question-types">
+          <h4>اختر أنواع الأسئلة المراد تضمينها:</h4>
+          <label><input type="checkbox" id="type-vocab" checked> <strong>أسئلة المفردات</strong></label>
+          <hr>
+          <label><input type="checkbox" id="type-grammar" checked> <strong>أسئلة القواعد</strong></label>
+          <div class="sub-options">
+            <label><input type="checkbox" id="type-mc" checked> اختيار من متعدد</label>
+            <label><input type="checkbox" id="type-reorder" checked> ترتيب كلمات</label>
+            <label><input type="checkbox" id="type-fill"> ملء الفراغ</label>
+          </div>
+        </div>
+        <label>جدولة الاختبار (اختياري):</label>
+        <div class="grid-2">
+          <div><label for="start-date">تاريخ البدء:</label><input type="date" id="start-date"></div>
+          <div><label for="end-date">تاريخ الانتهاء:</label><input type="date" id="end-date"></div>
+        </div>
+        <button onclick="createTestHandler()" style="margin-top: 20px;">إنشاء الاختبار</button>
+        <div id="test-creation-message" class="message hidden"></div>
+      </div>
+      
+      <div id="reassign-test" class="tab-content hidden">
+        <h3>إعادة تعيين اختبار موجود</h3>
+        <label for="test-to-reassign">اختر الاختبار:</label>
+        <select id="test-to-reassign"></select>
+        <label for="new-class-name">الصف الدراسي الجديد:</label>
+        <input type="text" id="new-class-name">
+        <label>جدولة الاختبار الجديد (اختياري):</label>
+        <div class="grid-2">
+          <div><label for="reassign-start-date">تاريخ البدء:</label><input type="date" id="reassign-start-date"></div>
+          <div><label for="reassign-end-date">تاريخ الانتهاء:</label><input type="date" id="reassign-end-date"></div>
+        </div>
+        <button onclick="reassignTestHandler()" style="margin-top: 20px;">إعادة تعيين</button>
+        <div id="reassign-message" class="message hidden"></div>
+      </div>
+
+      <div id="custom-question" class="tab-content hidden">
+        <h3>إضافة سؤال مخصص (اختيار من متعدد)</h3>
+        <label for="cq-lesson-number">رقم الدرس:</label><input type="number" id="cq-lesson-number" min="1">
+        <label for="cq-question-text">نص السؤال:</label><input type="text" id="cq-question-text">
+        <label for="cq-correct-answer">الإجابة الصحيحة:</label><input type="text" id="cq-correct-answer">
+        <label for="cq-wrong-1">إجابة خاطئة 1:</label><input type="text" id="cq-wrong-1">
+        <label for="cq-wrong-2">إجابة خاطئة 2:</label><input type="text" id="cq-wrong-2">
+        <label for="cq-wrong-3">إجابة خاطئة 3:</label><input type="text" id="cq-wrong-3">
+        <button onclick="saveCustomQuestionHandler()" style="margin-top: 20px;">حفظ السؤال</button>
+        <div id="cq-message" class="message hidden"></div>
+      </div>
+
+      <div id="view-results" class="tab-content hidden">
+        <h3>نتائج الطلاب</h3>
+        <label for="test-filter">فلترة حسب الاختبار:</label>
+        <select id="test-filter" onchange="filterResults()"></select>
+        <div id="no-results-message" class="message hidden"></div>
+        <table id="results-table" class="hidden">
+          <thead><tr><th>اسم الطالب</th><th>الصف</th><th>رقم الاختبار</th><th>النتيجة</th><th>التاريخ</th></tr></thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- لوحة تحكم الطالب -->
+    <div id="student-login" class="hidden">
+        <h2>تسجيل دخول الطالب</h2>
+        <label for="student-name">اسمك:</label><input type="text" id="student-name">
+        <label for="student-class">صفك الدراسي:</label><input type="text" id="student-class">
+        <button onclick="findTests()">البحث عن اختبارات</button>
+        <button onclick="showView('role-selection')" class="secondary" style="margin-top: 10px;">رجوع</button>
+        <div id="student-message" class="message hidden"></div>
+    </div>
+    <div id="student-dashboard" class="hidden">
+        <div class="header-bar">
+            <h2 id="student-welcome"></h2>
+            <button onclick="logout()" class="secondary small-btn">تسجيل الخروج</button>
+        </div>
+        <h3>الاختبارات المتاحة</h3>
+        <ul id="tests-list"></ul>
+        <div id="no-tests-message-student" class="message hidden">لا توجد اختبارات متاحة لصفك حاليًا.</div>
+    </div>
+    
+    <!-- واجهة الاختبار -->
+    <div id="quiz-view" class="hidden">
+        <h2 id="quiz-title"></h2>
+        <p id="question-prompt"></p>
+        <div id="audio-container" class="hidden"></div>
+        <div id="question-display" class="hidden"></div>
+        <div id="words-container"></div>
+        <input type="text" id="blank-answer-input" class="hidden" placeholder="اكتب إجابتك هنا">
+        <div id="quiz-controls" style="margin-top: 20px;">
+            <button id="submit-answer-btn" onclick="submitAnswer()">إرسال الإجابة</button>
+            <button id="reset-answer-btn" onclick="resetCurrentAnswer()" class="secondary">مسح</button>
+        </div>
+        <div id="result-message" class="message hidden"></div>
+    </div>
+  </div>
+
+  <!-- 3. رابط ملف الجافاسكريبت المحلي (يجب أن يكون في نهاية الـ body) -->
+  <script src="script.js"></script>
+</body>
+</html>
